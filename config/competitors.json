@@ -1,0 +1,89 @@
+{
+  "competitors": [
+    {
+      "name": "GarageFarm",
+      "side": "demand_render",
+      "weaknesses": [
+        "Opaque node-hour billing leads to surprise bills on heavy 8K scenes",
+        "No cryptographic receipt per tile",
+        "No idle-compute credit earning loop"
+      ],
+      "search_queries": ["GarageFarm expensive", "GarageFarm alternative", "Blender render farm price"]
+    },
+    {
+      "name": "RebusFarm",
+      "side": "demand_render",
+      "weaknesses": [
+        "RenderPoints pricing obscures real USD cost per frame",
+        "Desktop uploader friction, no hard max_price API rejection"
+      ],
+      "search_queries": ["RebusFarm expensive", "RebusFarm alternative"]
+    },
+    {
+      "name": "SheepIt",
+      "side": "demand_render",
+      "weaknesses": [
+        "Volunteer-only queue with unpredictable ETA and frame timeouts",
+        "No commercial SLA or single-venue 10GbE LAN burst for large assets",
+        "No cash payout for providers"
+      ],
+      "search_queries": ["SheepIt slow", "SheepIt alternative", "SheepIt file size limit"]
+    },
+    {
+      "name": "AWS MediaConvert / Mux",
+      "side": "demand_video",
+      "weaknesses": [
+        "Cloud egress + per-minute transcode markup grows rapidly at scale",
+        "Complex IAM/pipeline boilerplate compared to one POST /v1/jobs call"
+      ],
+      "search_queries": ["AWS MediaConvert expensive", "Mux pricing too high", "cheap video transcoding API"]
+    },
+    {
+      "name": "Salad.com",
+      "side": "supply_earn",
+      "weaknesses": [
+        "Heavy installer + antivirus/anti-cheat friction on gaming PCs",
+        "Unpredictable container workloads vs deterministic Blender tile eviction",
+        "Storefront gift-card focus rather than 70% invoiced venue share + direct Stripe Connect"
+      ],
+      "search_queries": ["Salad.com earnings low", "Salad.com alternative", "earn money idle GPU"]
+    },
+    {
+      "name": "io.net / Render Network",
+      "side": "both_depin",
+      "weaknesses": [
+        "Crypto token volatility & wallet onboarding barrier for normal studios and gaming cafes",
+        "Speculative tokenomics instead of plain MICROUSD pricing and Stripe/invoice payouts"
+      ],
+      "search_queries": ["Render Network vs Blender farm", "decentralized compute without crypto"]
+    }
+  ],
+  "intel_sources": {
+    "reddit_subreddits": [
+      "blender",
+      "blenderhelp",
+      "3Dmodeling",
+      "archviz",
+      "videoediting",
+      "ffmpeg",
+      "selfhosted",
+      "SideProject",
+      "webdev",
+      "pcgaming",
+      "LocalLLaMA"
+    ],
+    "hn_queries": [
+      "blender render farm",
+      "video transcoding cost",
+      "distributed compute idle",
+      "WebGPU compute browser",
+      "FFmpeg cloud cost"
+    ],
+    "github_topics": [
+      "blender-render-farm",
+      "video-transcoding",
+      "distributed-computing",
+      "webgpu"
+    ]
+  }
+}

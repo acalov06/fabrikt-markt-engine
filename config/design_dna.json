@@ -1,0 +1,57 @@
+{
+  "brand": "fabrikt studio",
+  "source": "Extracted directly from fabrikt.co landing CSS + user seed demo video",
+  "palette": {
+    "ground": "#050702",
+    "bg_app": "#08090a",
+    "surface_1": "#0f1011",
+    "tile": "#101113",
+    "tile_2": "#1a1b1e",
+    "navy": "#172137",
+    "navy_deep": "#0c1220",
+    "slate": "#555553",
+    "white": "#f9f9f7",
+    "paper_2": "#e9e9e5",
+    "ink_soft": "#a9acb2",
+    "dark_soft": "#45474b",
+    "accent_cool": "#84cbd8",
+    "accent_warm": "#f0b54f",
+    "accent_hot": "#f27a62",
+    "line": "#23252a",
+    "line_card": "rgba(255,255,255,0.08)"
+  },
+  "typography": {
+    "display": "\"Inter\", \"Segoe UI Variable Display\", \"Segoe UI\", system-ui, -apple-system, sans-serif",
+    "body": "\"Inter\", \"Segoe UI Variable Text\", \"Segoe UI\", system-ui, -apple-system, sans-serif",
+    "mono": "\"Cascadia Mono\", \"SF Mono\", ui-monospace, Consolas, monospace",
+    "tracking_display": "-0.04em",
+    "tracking_body": "-0.011em",
+    "numeric": "tabular-nums"
+  },
+  "geometry": {
+    "radius_card": "6px",
+    "radius_panel": "8px",
+    "radius_pill": "9999px",
+    "gap": "8px"
+  },
+  "visual_motifs": [
+    "Contact-sheet 16-tile render grid (done / busy / wait states)",
+    "High-contrast white editorial hero panel floating over obsidian #050702 grid",
+    "SHA-256 verification digest card on deep navy #0c1220",
+    "Live chunk progress bar (42 / 60 chunks verified) in tabular monospace",
+    "Idle Node Burst Credit card (Light / Balanced / Full pill selector + Thermal: Cool)",
+    "Real POST /v1/jobs JSON snippet with MICROUSD and max_price"
+  ],
+  "seed_assets": {
+    "logo_light_on_dark": "assets/seed/fabrikt-studio-Ccj6ZuQH.svg",
+    "logo_dark_on_light": "assets/seed/fabrikt-studio-ink-DVzxj7Xl.svg",
+    "favicon": "assets/seed/favicon-BZ5Hq1lQ.svg",
+    "demo_video": "gemini_generated_video_bae43905_x.mp4"
+  },
+  "formats": {
+    "x_card": { "width": 1200, "height": 675 },
+    "linkedin_square": { "width": 1080, "height": 1080 },
+    "vertical_short": { "width": 1080, "height": 1920 },
+    "og_banner": { "width": 1200, "height": 630 }
+  }
+}

@@ -1,0 +1,27 @@
+<template>
+  <style>
+    #root {
+      width: 1080px; height: 1920px; background: #050702; color: #f9f9f7;
+      font-family: system-ui, sans-serif; display: flex; flex-direction: column;
+      justify-content: center; padding: 120px 90px; box-sizing: border-box;
+    }
+    .stat { font-family: monospace; font-size: 132px; font-weight: 700; color: #f0b54f; letter-spacing: -0.04em; }
+    .hl { font-size: 72px; font-weight: 600; line-height: 1.06; margin-top: 28px; }
+    .sub { font-size: 36px; color: #a9acb2; line-height: 1.35; margin-top: 28px; }
+  </style>
+  <div id="root" data-composition-id="scene-supply" data-duration="4.5">
+    <div class="stat" data-var-text="scene-supply_stat">3.70 ms</div>
+    <div class="hl" data-var-text="scene-supply_hl">Lend idle PC power. Instant pause when you sit down.</div>
+    <div class="sub" data-var-text="scene-supply_sub">Browser tab -> Burst Credits or Stripe. Gaming cafes -> 70% invoiced share.</div>
+  </div>
+  <script>
+    window.__timelines = window.__timelines || {};
+    if (window.gsap) {
+      const tl = gsap.timeline({ paused: true });
+      tl.fromTo(".stat", { y: 40, opacity: 0 }, { y: 0, opacity: 1, duration: 0.6, ease: "power3.out" }, 0)
+        .fromTo(".hl", { y: 30, opacity: 0 }, { y: 0, opacity: 1, duration: 0.6, ease: "power3.out" }, 0.2)
+        .fromTo(".sub", { opacity: 0 }, { opacity: 1, duration: 0.5 }, 0.45);
+      window.__timelines["scene-supply"] = tl;
+    }
+  </script>
+</template>

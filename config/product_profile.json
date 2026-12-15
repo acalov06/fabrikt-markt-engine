@@ -1,0 +1,131 @@
+{
+  "brand": "fabrikt studio",
+  "domain": "fabrikt.co",
+  "url": "https://fabrikt.co",
+  "tagline_en": "Your computer, multiplied.",
+  "tagline_tr": "Bilgisayarın, katlandı.",
+  "hero_en": "Idle computers, one API",
+  "hero_tr": "Boştaki bilgisayarlar, tek API",
+  "languages": ["en", "tr"],
+  "business_model": {
+    "type": "two_sided_distributed_compute_marketplace",
+    "demand_side": {
+      "label": "Compute Power (Creators, Studios, Developers, AI Agents)",
+      "value_prop": "Splits heavy compute jobs into verified parallel chunks across idle computers and returns one cryptographically verified result at a fraction of cloud cost.",
+      "workloads": [
+        {
+          "kind": "render",
+          "name_en": "Blender 8K Render",
+          "name_tr": "Blender 8K Render",
+          "price_display": "$0.213 / 8K frame (256 samples)",
+          "unit_price_usd": 0.213,
+          "split": "16 tiles per frame (Single-Venue 10GbE LAN Burst)",
+          "where": "Cafe RTX PCs + cloud overflow at same price",
+          "verification": "Noise measurement + headless Blender 5.0 scene sanitization + VRAM probe",
+          "delivery": "OpenEXR tiles + signed SHA-256 receipt"
+        },
+        {
+          "kind": "video.transcode",
+          "name_en": "Video Transcoding",
+          "name_tr": "Video Transcoding",
+          "price_display": "$0.004 / 10s ($0.24 for 10 min video)",
+          "unit_price_usd": 0.004,
+          "split": "10-second keyframe chunks",
+          "where": "WebCodecs & WebGPU browser tabs",
+          "verification": "Frame fingerprint (<= 6 of 64 bits diff)",
+          "delivery": "Single MP4 with audio + signed receipt"
+        },
+        {
+          "kind": "video.frames",
+          "name_en": "Frame Extraction",
+          "name_tr": "Kare Çıkarma",
+          "price_display": "$0.001 / 10s",
+          "unit_price_usd": 0.001,
+          "split": "10-second chunks",
+          "where": "Browser tabs",
+          "verification": "Frame fingerprint",
+          "delivery": "Timestamped WebP frames in one ZIP"
+        },
+        {
+          "kind": "verify",
+          "name_en": "File Verification",
+          "name_tr": "Dosya Doğrulama",
+          "price_display": "$0.021 / GB",
+          "unit_price_usd": 0.021,
+          "split": "4 MiB slices",
+          "where": "Browser tabs",
+          "verification": "Exact SHA-256 digest",
+          "delivery": "Per-slice SHA-256 digest chain"
+        }
+      ],
+      "guarantees": [
+        "No job starts above max_price ceiling",
+        "Idempotency-Key guarantees zero double charges",
+        "Hedging: chunks >1.4x normal time automatically spawn a backup copy; first accepted wins",
+        "Cross-subnet secret re-verification: wrong results are never paid",
+        "Offline-verifiable Ed25519 + SHA-256 receipt for every job",
+        "$100 Welcome Credit for new demand users"
+      ],
+      "integrations": [
+        "REST API (600-6,000 req/min, up to 10 GB multipart upload)",
+        "Blender 3.6-5.0 One-Click Add-on",
+        "Zero-deps fabrikt CLI: fabrikt render scene.blend --res 7680x4320 --max-price 0.25",
+        "Claude Code MCP v2.0 for AI agent batch compute"
+      ]
+    },
+    "supply_side": {
+      "label": "Idle Compute Providers (Browser Nodes + Gaming Cafes)",
+      "value_prop": "Turn idle computers and locked gaming-cafe GPUs into verified compute income without crypto tokens or anti-cheat risk.",
+      "paths": [
+        {
+          "id": "browser_node",
+          "name_en": "Browser Tab Node (Zero Install)",
+          "name_tr": "Tarayıcı Sekmesi Node (Kurulumsuz)",
+          "url": "https://fabrikt.co/node",
+          "how": "Open a browser tab, pick Light / Balanced / Full. Runs WebCodecs/WebGPU chunks with automatic thermal throttling.",
+          "payout": "Earn Burst Credits (spend on 8K renders) or withdraw cash via Stripe Connect Net-15 ($50 min, free at $100+)."
+        },
+        {
+          "id": "cafe_fleet",
+          "name_en": "Gaming Cafe & PC Bang Fleet",
+          "name_tr": "İnternet Kafe & Oyun Merkezi Filosu",
+          "url": "https://fabrikt.co/cafe",
+          "how": "Native Windows client runs Blender render tiles only while desks are locked/idle. When a player sits down, Windows JobObject eviction kills Blender in 3.70-4.68 ms p99.",
+          "safety_proofs": [
+            "3.70-4.68 ms p99 eviction proof (eviction-proof-windows.json)",
+            "Zero kernel/anti-cheat hooks (public cafe-anticheat-audit.md)",
+            "Headless Blender 5.0 strips Python scripts from untrusted scenes",
+            "Venue sets power cap, tariff rates, and 15-min idle guard"
+          ],
+          "payout": "70% of render revenue paid directly to the cafe by invoice (no crypto tokens)."
+        }
+      ]
+    }
+  },
+  "audience_layers": {
+    "cold_unaware": [
+      "Gamers & PC enthusiasts who leave RTX GPUs idle 18 hours/day",
+      "Tech Twitter / Hacker News / Reddit builders fascinated by sub-5ms OS process eviction and browser WebGPU networks",
+      "Indie filmmakers & AI video creators annoyed by slow exports"
+    ],
+    "pmf_problem_aware": [
+      "Blender / ArchViz / 3D artists paying $2-$8 per 8K frame on traditional render farms",
+      "Internet cafe / esports lounge owners paying high electricity & hardware depreciation while seats sit empty off-peak",
+      "SaaS/media engineers paying AWS MediaConvert or Mux bills for bulk video transcoding",
+      "AI agent builders hitting local CPU/GPU walls on batch media/render pipelines"
+    ],
+    "core_trust_buyers": [
+      "3D studios needing deterministic max_price caps and cryptographic receipts",
+      "Multi-venue cafe operators needing anti-cheat safety proof (Valorant Vanguard / FACEIT / EAC safe)",
+      "Backend engineers requiring idempotent REST APIs and zero-deps CLI"
+    ]
+  },
+  "proof_urls": {
+    "home": "https://fabrikt.co",
+    "docs": "https://fabrikt.co/docs",
+    "node": "https://fabrikt.co/node",
+    "cafe": "https://fabrikt.co/cafe",
+    "eviction_proof": "https://fabrikt.co/downloads/eviction-proof-windows.json",
+    "anticheat_audit": "https://fabrikt.co/downloads/cafe-anticheat-audit.md"
+  }
+}

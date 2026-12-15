@@ -1,0 +1,8 @@
+name = "markt-fabrikt-utm"
+main = "cloudflare_utm_worker.js"
+compatibility_date = "2026-01-01"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "markt_utm_db"
+database_id = "REPLACE_WITH_D1_ID_AFTER_WRANGLER_D1_CREATE"

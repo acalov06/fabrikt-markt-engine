@@ -1,0 +1,103 @@
+{
+  "anti_ban_policy": {
+    "strict_compliance": true,
+    "allow_fake_accounts": false,
+    "allow_automated_spam_engagement": false,
+    "allow_captcha_bypass": false,
+    "min_simhash_distance_days": 90,
+    "circuit_breaker": {
+      "consecutive_low_reach_limit": 3,
+      "low_reach_ratio_threshold": 0.20,
+      "http_429_403_triggers_cooldown": true,
+      "cooldown_hours": 48
+    }
+  },
+  "channels": {
+    "x": {
+      "enabled": true,
+      "protocol": "official_x_api_v2_oauth2",
+      "env_keys": ["X_API_KEY", "X_API_SECRET", "X_ACCESS_TOKEN", "X_ACCESS_SECRET"],
+      "max_chars": 280,
+      "supports_threads": true,
+      "supports_video": true,
+      "warmup_limits": { "COLD": 2, "WARMING": 5, "ACTIVE": 12, "COOLDOWN": 1 },
+      "active_hours_utc": [12, 22],
+      "jitter_minutes": [11, 47],
+      "external_link_ratio_max": 0.35,
+      "note": "Put external link in reply or bio funnel when in COLD/WARMING state to avoid algorithmic reach throttling."
+    },
+    "bluesky": {
+      "enabled": true,
+      "protocol": "atproto_official",
+      "env_keys": ["BSKY_HANDLE", "BSKY_APP_PASSWORD"],
+      "max_chars": 300,
+      "supports_threads": true,
+      "supports_video": true,
+      "warmup_limits": { "COLD": 3, "WARMING": 6, "ACTIVE": 14, "COOLDOWN": 2 },
+      "active_hours_utc": [11, 23],
+      "jitter_minutes": [9, 39],
+      "external_link_ratio_max": 0.50,
+      "note": "Open protocol, zero API cost, strong developer & indie 3D/AI early adopter density."
+    },
+    "reddit": {
+      "enabled": true,
+      "protocol": "reddit_oauth2_official",
+      "env_keys": ["REDDIT_CLIENT_ID", "REDDIT_CLIENT_SECRET", "REDDIT_USERNAME", "REDDIT_PASSWORD"],
+      "max_chars": 40000,
+      "warmup_limits": { "COLD": 1, "WARMING": 2, "ACTIVE": 3, "COOLDOWN": 0 },
+      "active_hours_utc": [13, 21],
+      "jitter_minutes": [25, 95],
+      "external_link_ratio_max": 0.15,
+      "subreddit_rules": {
+        "blender": { "allow_direct_promo_link": false, "require_technical_breakdown": true, "flair": "Discussion" },
+        "SideProject": { "allow_direct_promo_link": true, "require_technical_breakdown": true, "flair": "Showoff" },
+        "videoediting": { "allow_direct_promo_link": false, "require_technical_breakdown": true, "flair": "Tech" },
+        "webdev": { "allow_direct_promo_link": true, "require_technical_breakdown": true, "flair": "Showoff Saturday" }
+      }
+    },
+    "linkedin": {
+      "enabled": true,
+      "protocol": "linkedin_rest_api_v2",
+      "env_keys": ["LINKEDIN_ACCESS_TOKEN", "LINKEDIN_AUTHOR_URN"],
+      "max_chars": 3000,
+      "warmup_limits": { "COLD": 1, "WARMING": 2, "ACTIVE": 3, "COOLDOWN": 1 },
+      "active_hours_utc": [7, 16],
+      "jitter_minutes": [17, 55],
+      "external_link_ratio_max": 0.25,
+      "note": "Best for gaming cafe chains, studio owners, CTOs, and Turkish/EU B2B founders."
+    },
+    "youtube_shorts": {
+      "enabled": true,
+      "protocol": "youtube_data_api_v3",
+      "env_keys": ["YT_CLIENT_ID", "YT_CLIENT_SECRET", "YT_REFRESH_TOKEN"],
+      "max_chars": 100,
+      "supports_video": true,
+      "warmup_limits": { "COLD": 1, "WARMING": 2, "ACTIVE": 3, "COOLDOWN": 0 },
+      "active_hours_utc": [14, 21],
+      "jitter_minutes": [20, 60],
+      "external_link_ratio_max": 1.0,
+      "note": "9:16 HyperFrames viral clips (15-35s) showing live 16-tile split, 3.70ms eviction, and $0.213 8K cost math."
+    },
+    "devto": {
+      "enabled": true,
+      "protocol": "forem_api_official",
+      "env_keys": ["DEVTO_API_KEY"],
+      "max_chars": 50000,
+      "warmup_limits": { "COLD": 1, "WARMING": 2, "ACTIVE": 4, "COOLDOWN": 1 },
+      "active_hours_utc": [10, 19],
+      "jitter_minutes": [15, 45],
+      "external_link_ratio_max": 1.0,
+      "note": "High domain authority canonical technical posts + backlinks for Programmatic SEO."
+    },
+    "seo_microtools": {
+      "enabled": true,
+      "protocol": "static_cloudflare_pages_git",
+      "env_keys": [],
+      "warmup_limits": { "COLD": 5, "WARMING": 15, "ACTIVE": 30, "COOLDOWN": 5 },
+      "active_hours_utc": [0, 23],
+      "jitter_minutes": [0, 5],
+      "external_link_ratio_max": 1.0,
+      "note": "100% owned channel — immune to third-party bans. Hosts Programmatic SEO comparisons and viral zero-login calculators."
+    }
+  }
+}

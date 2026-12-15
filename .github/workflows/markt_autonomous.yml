@@ -1,0 +1,52 @@
+name: MARKT Autonomous Growth Cycle (fabrikt.co)
+
+on:
+  schedule:
+    # Runs every 6 hours ($0 on GitHub Actions)
+    - cron: "17 */6 * * *"
+  workflow_dispatch:
+    inputs:
+      live:
+        description: "Publish via official APIs (true/false)"
+        required: false
+        default: "false"
+
+jobs:
+  autonomous-cycle:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Run MARKT Intel + Studio + Anti-Ban Dispatch
+        env:
+          BSKY_HANDLE: ${{ secrets.BSKY_HANDLE }}
+          BSKY_APP_PASSWORD: ${{ secrets.BSKY_APP_PASSWORD }}
+          DEVTO_API_KEY: ${{ secrets.DEVTO_API_KEY }}
+          X_OAUTH2_USER_TOKEN: ${{ secrets.X_OAUTH2_USER_TOKEN }}
+          LINKEDIN_ACCESS_TOKEN: ${{ secrets.LINKEDIN_ACCESS_TOKEN }}
+          LINKEDIN_AUTHOR_URN: ${{ secrets.LINKEDIN_AUTHOR_URN }}
+        run: |
+          python cli.py intel
+          python cli.py studio
+          python cli.py site
+          if [ "${{ inputs.live }}" = "true" ] || [ "${{ github.event_name }}" = "schedule" ]; then
+            python cli.py dispatch --live
+          else
+            python cli.py dispatch
+          fi
+
+      - name: Commit updated SQLite memory & Programmatic SEO site
+        run: |
+          git config user.name "markt-engine[bot]"
+          git config user.email "markt-bot@fabrikt.co"
+          git add data/markt.db dist_growth_site/
+          git diff --staged --quiet || git commit -m "chore(markt): autonomous intel, bandit & seo cycle"
+          git push

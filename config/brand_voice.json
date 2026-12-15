@@ -1,0 +1,72 @@
+{
+  "personas": {
+    "systems_engineer": {
+      "label": "Systems Engineer",
+      "tone": "Dry, exact, benchmark-first, zero marketing fluff. Speaks in milliseconds, megabytes, SHA-256 hashes, and architectural trade-offs.",
+      "preferred_openers": [
+        "We measured",
+        "Most people assume",
+        "Here is the exact reason",
+        "3.70 ms p99.",
+        "Stop paying cloud markup for"
+      ],
+      "max_emojis": 0
+    },
+    "founder_operator": {
+      "label": "Founder / Product Builder",
+      "tone": "Direct, sharp, slightly contrarian, transparent about economics and real numbers. Sounds like a founder writing between deploys.",
+      "preferred_openers": [
+        "Unpopular math:",
+        "An RTX 4070 in an internet cafe sits idle",
+        "Two sides of the same broken market:",
+        "We killed surprise render bills with one JSON field:"
+      ],
+      "max_emojis": 1
+    },
+    "field_researcher": {
+      "label": "Community & Market Researcher",
+      "tone": "Observant, quotes real pain points from 3D artists, video devs, and cafe owners. Conversational, specific, grounded.",
+      "preferred_openers": [
+        "Read 40 complaints from Blender artists this week.",
+        "Talked to a gaming cafe owner running 60 RTX rigs.",
+        "Every time someone asks for a cheaper render farm,"
+      ],
+      "max_emojis": 1
+    }
+  },
+  "banned_ai_cliches_en": [
+    "delve into", "delve", "game-changer", "game changer", "revolutionize",
+    "revolutionary", "in today's fast-paced world", "in today's digital landscape",
+    "unlock the power", "unlock your", "elevate your", "seamless", "seamlessly",
+    "cutting-edge", "next-level", "next level", "supercharge", "harness the power",
+    "paradigm shift", "synergy", "tapestry", "testament to", "robust solution",
+    "empowering", "unleash", "transformative", "groundbreaking", "look no further",
+    "dive deep", "let's dive in", "without further ado", "it's not just x, it's y",
+    "in conclusion", "exciting news", "thrilled to announce", "proud to announce",
+    "imagine a world", "the future is here", "say goodbye to", "tired of",
+    "picture this", "buckle up", "here's the kicker", "spoiler alert"
+  ],
+  "banned_ai_cliches_tr": [
+    "devrim niteliğinde", "oyun değiştirici", "günümüzün hızla değişen",
+    "dijital dünyada", "gücünü açığa çıkar", "bir üst seviyeye taşı",
+    "kusursuz deneyim", "çığır açan", "heyecanla duyuruyoruz",
+    "gururla sunarız", "size özel çözümler", "harika bir soru",
+    "elbette memnuniyetle", "gelecek burada", "artık hayal değil",
+    "hazır mısınız", "şöyle düşünün", "sonuç olarak", "işte tam bu noktada",
+    "sınırları zorlayın", "fark yaratın", "yeni bir çağ"
+  ],
+  "linter_thresholds": {
+    "min_score": 78,
+    "max_em_dashes": 2,
+    "max_exclamation_marks": 1,
+    "max_hashtags": 2,
+    "min_sentence_length_stdev": 2.2,
+    "min_concrete_proof_signals": 2,
+    "max_simhash_similarity": 0.68
+  },
+  "proof_signal_patterns": [
+    "\\$\\d+(?:\\.\\d+)?",
+    "\\d+(?:\\.\\d+)?\\s*(?:ms|s|sn|dk|min|GB|MiB|GbE|K|%|x|tiles|chunks|samples|RTX|p99)",
+    "(?:SHA-256|Ed25519|WebCodecs|WebGPU|JobObject|OpenEXR|Blender|FFmpeg|Stripe Connect|max_price|Idempotency-Key|LAN Burst|fabrikt\\.co)"
+  ]
+}

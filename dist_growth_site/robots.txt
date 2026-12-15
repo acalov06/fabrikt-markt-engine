@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://tools.fabrikt.co/sitemap.xml

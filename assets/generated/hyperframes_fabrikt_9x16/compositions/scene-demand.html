@@ -1,0 +1,27 @@
+<template>
+  <style>
+    #root {
+      width: 1080px; height: 1920px; background: #050702; color: #f9f9f7;
+      font-family: system-ui, sans-serif; display: flex; flex-direction: column;
+      justify-content: center; padding: 120px 90px; box-sizing: border-box;
+    }
+    .stat { font-family: monospace; font-size: 132px; font-weight: 700; color: #84cbd8; letter-spacing: -0.04em; }
+    .hl { font-size: 72px; font-weight: 600; line-height: 1.06; margin-top: 28px; }
+    .sub { font-size: 36px; color: #a9acb2; line-height: 1.35; margin-top: 28px; }
+  </style>
+  <div id="root" data-composition-id="scene-demand" data-duration="4.5">
+    <div class="stat" data-var-text="scene-demand_stat">$0.213</div>
+    <div class="hl" data-var-text="scene-demand_hl">8K Blender frame split across 16 verified tiles.</div>
+    <div class="sub" data-var-text="scene-demand_sub">10-min video transcode: $0.24. Hard max_price lock. SHA-256 receipt.</div>
+  </div>
+  <script>
+    window.__timelines = window.__timelines || {};
+    if (window.gsap) {
+      const tl = gsap.timeline({ paused: true });
+      tl.fromTo(".stat", { y: 40, opacity: 0 }, { y: 0, opacity: 1, duration: 0.6, ease: "power3.out" }, 0)
+        .fromTo(".hl", { y: 30, opacity: 0 }, { y: 0, opacity: 1, duration: 0.6, ease: "power3.out" }, 0.2)
+        .fromTo(".sub", { opacity: 0 }, { opacity: 1, duration: 0.5 }, 0.45);
+      window.__timelines["scene-demand"] = tl;
+    }
+  </script>
+</template>
