@@ -305,49 +305,112 @@ def generate_fresh_cycle(max_items: int = 3, render_visuals: bool = True) -> lis
     conn = get_conn()
     created: list[dict[str, Any]] = []
     try:
-        # Pick fresh live signals from intel_signals to anchor topicality
         signals = [
             dict(r)
             for r in conn.execute(
-                "SELECT * FROM intel_signals ORDER BY engagement_score DESC LIMIT 20"
+                "SELECT * FROM intel_signals ORDER BY engagement_score DESC LIMIT 25"
             ).fetchall()
         ]
         existing_count = conn.execute("SELECT COUNT(*) AS cnt FROM content_items").fetchone()["cnt"]
 
-        scenarios = [
+        # Structurally distinct rotating angles so every 6-hour cycle passes 90-day SimHash dedup (<0.68)
+        angle_pool: list[dict[str, Any]] = [
             {
-                "channel": "x",
-                "lang": "en",
-                "persona": "systems_engineer",
-                "layer": "pmf_problem_aware",
-                "angle": "live_signal_render_math",
-                "frames": 48 + (existing_count * 12) % 180,
-                "accent": "#84cbd8",
+                "channel": "x", "lang": "en", "persona": "systems_engineer", "layer": "pmf_problem_aware",
+                "angle": "hedging_straggler_14x", "accent": "#84cbd8",
+                "build": lambda sig, n, u: (
+                    f"Why distributed jobs stall at 99% — and how 1.4x hedging fixes it",
+                    f"Watched '{sig}' hit the feed again.\n\n"
+                    f"Single slow machine ruins parallel compute. On fabrikt.co, any chunk exceeding 1.4x median runtime automatically spawns a duplicate worker on another node. First verified output merges; the slow copy cancels.\n\n"
+                    f"Result: predictable ETAs on $0.213 8K Blender frames and $0.004/10s video chunks without paying AWS spot markup. {u}",
+                    ("SPECULATIVE HEDGING · 1.4x RULE", "Never wait on a slow node at 99%.", "1.4x",
+                     "Any late chunk spawns a backup copy automatically; first SHA-256 verified result wins.",
+                     ["16-tile Single-Venue 10GbE LAN Burst for 8K Blender", "Cloud overflow kicks in at evening peak with zero price change", "Idempotency-Key + hard max_price ceiling", "$100 Welcome Credit live at fabrikt.co"]),
+                ),
             },
             {
-                "channel": "bluesky",
-                "lang": "en",
-                "persona": "founder_operator",
-                "layer": "cold_unaware",
-                "angle": "live_signal_video_transcode_math",
-                "mins": 15 + (existing_count * 7) % 90,
-                "accent": "#84cbd8",
+                "channel": "bluesky", "lang": "en", "persona": "systems_engineer", "layer": "cold_unaware",
+                "angle": "frame_extraction_penny_math", "accent": "#84cbd8",
+                "build": lambda sig, n, u: (
+                    f"Extracting timestamped WebP frames from a {20 + (n * 5) % 80}-min video for ${round(((20 + (n * 5) % 80) * 6) * 0.001, 2)}",
+                    f"Need training frames or scene thumbnails without spinning up FFmpeg workers?\n\n"
+                    f"fabrikt.co splits a {20 + (n * 5) % 80}-min video into 10s chunks across idle WebCodecs browser tabs at $0.001 per 10s (total ${round(((20 + (n * 5) % 80) * 6) * 0.001, 2)}). Returns timestamped WebP frames in one ZIP, verified by 64-bit frame fingerprint.\n\n"
+                    f"Those idle browser tabs earn Burst Credits or Stripe Connect cash — zero crypto. {u}",
+                    ("FRAME EXTRACTION · $0.001 / 10s", f"{20 + (n * 5) % 80} min video -> WebP ZIP.", f"${round(((20 + (n * 5) % 80) * 6) * 0.001, 2)}",
+                     "Parallelized across idle WebCodecs/WebGPU browser tabs with 64-bit frame fingerprint checks.",
+                     ["Zero FFmpeg server fleet or Lambda timeout headaches", "Delivered as timestamped WebP frames in one ZIP", "Browser node lenders earn Burst Credits or Stripe USD", "Works via REST API or zero-deps fabrikt CLI"]),
+                ),
             },
             {
-                "channel": "linkedin",
-                "lang": "tr",
-                "persona": "field_researcher",
-                "layer": "core_trust_buyers",
-                "angle": "live_signal_cafe_fleet_math_tr",
-                "pcs": 35 + (existing_count * 5) % 85,
-                "accent": "#f0b54f",
+                "channel": "linkedin", "lang": "tr", "persona": "founder_operator", "layer": "core_trust_buyers",
+                "angle": "tr_blender_studio_max_price", "accent": "#f0b54f",
+                "build": lambda sig, n, u: (
+                    f"Mimari görselleştirme ve 3D stüdyolarında sürpriz render faturasını bitiren tek satır",
+                    f"3D ve ArchViz ekiplerinin render farm'larda en çok yandığı nokta GPU hızı değil, iş bittikten sonra gelen sürpriz node-saat faturası.\n\n"
+                    f"fabrikt.co API ve Blender 3.6–5.0 eklentisinde her iş başlamadan önce `max_price` tavanı (MICROUSD) kilitlenir. Ön tarama (headless Blender 5.0 pre-flight) maliyeti tavanı aşarsa iş hiç başlamaz ve $0 kesilir.\n\n"
+                    f"- 8K 256 sample Blender karesi: $0.213 (16 tile, 10GbE LAN Burst)\n"
+                    f"- Çevrimdışı doğrulanabilir SHA-256 + Ed25519 makbuz\n"
+                    f"- Nakit ödemeden önce ofisteki boş PC'lerle /node üzerinden Burst Credit biriktirme imkânı\n"
+                    f"Yeni hesaplara $100 Hoş Geldin Kredisi: {u}",
+                    ("BLENDER 3.6–5.0 · MAX_PRICE KİLİDİ", "Bütçeyi aşan render işi asla başlamaz.", "$0.213",
+                     "8K 256-sample kare · 16 paralel tile · çevrimdışı SHA-256 + Ed25519 makbuz.",
+                     ["Headless Blender 5.0 ile ön VRAM ve güvenlik taraması", "Sürpriz fatura yok: max_price aşılırsa $0 kesinti", "Ofisteki boş PC'lerle tarayıcıdan Burst Credit kazanma", "Yeni stüdyolar için $100 Hoş Geldin Kredisi"]),
+                ),
+            },
+            {
+                "channel": "x", "lang": "tr", "persona": "founder_operator", "layer": "cold_unaware",
+                "angle": "tr_browser_tab_earn_nocrypto", "accent": "#f0b54f",
+                "build": lambda sig, n, u: (
+                    f"Kurulum yapmadan, kripto cüzdanı açmadan boş PC ile compute geliri",
+                    f"Bilgisayarın gece ya da arka planda boş dururken hiçbir .exe kurmadan sadece bir tarayıcı sekmesi açarak (WebGPU/WebCodecs) video dilimi ve dosya doğrulama parçaları işleyebilir.\n\n"
+                    f"- Light / Balanced / Full yük seçimi + otomatik ısınma molası\n"
+                    f"- Doğrulanan her chunk için Burst Credit (8K Blender render'da harca) ya da Stripe Connect nakit çekim\n"
+                    f"- Kripto coin yok, belirsiz token yok, sadece gerçek USD compute talebi\n\n"
+                    f"Diğer uçta geliştiriciler 10 dk videoyu $0.24'e transcode ediyor: {u}",
+                    ("KURULUMSUZ NODE · WEBGPU TAB", "Tek tarayıcı sekmesiyle boş gücü nakde çevir.", "0 Kurulum",
+                     "WebCodecs + WebGPU ile doğrulanan her chunk Burst Credit veya Stripe Connect kazandırır.",
+                     ["Light / Balanced / Full kullanım modu + termal koruma", "Kripto token veya madencilik yazılımı yok", "Kazanılan Burst Credit ile $0.213 8K render alma", "fabrikt.co/node üzerinden 30 saniyede test et"]),
+                ),
+            },
+            {
+                "channel": "devto", "lang": "en", "persona": "systems_engineer", "layer": "pmf_problem_aware",
+                "angle": "sha256_file_verify_4mib", "accent": "#84cbd8",
+                "build": lambda sig, n, u: (
+                    f"Parallelizing SHA-256 verification for 10 GB datasets across idle browser tabs ($0.021/GB)",
+                    f"Verifying multi-gigabyte release artifacts or media archives on a single CI runner burns wall-clock minutes.\n\n"
+                    f"On fabrikt.co, `verify` jobs slice files up to 10 GB (multipart presign) into 4 MiB chunks, dispatch across idle browser nodes, run hidden cross-subnet re-checks so no node can spoof hashes, and return an offline-verifiable Ed25519 + SHA-256 digest chain.\n\n"
+                    f"Cost: $0.021 per GB (10 GB = $0.21). Zero IAM setup, idempotent retries via `Idempotency-Key`, and $100 Welcome Credit to benchmark against your current pipeline: {u}",
+                    ("FILE VERIFICATION · $0.021 / GB", "10 GB SHA-256 verification for $0.21.", "4 MiB",
+                     "Resumable 10 GB multipart upload sliced into parallel verified chunks with Ed25519 receipt.",
+                     ["Cross-subnet silent re-verification blocks fake hashes", "Bad nodes earn $0; mismatched slices re-run automatically", "600–6,000 req/min REST API + zero-deps CLI", "Try with $100 Welcome Credit at fabrikt.co/docs"]),
+                ),
+            },
+            {
+                "channel": "reddit", "lang": "en", "persona": "field_researcher", "layer": "core_trust_buyers",
+                "angle": "blender_python_sanitization_security", "accent": "#84cbd8",
+                "build": lambda sig, n, u: (
+                    f"Why running stranger .blend files on gaming cafe GPUs is terrifying (and how we sandboxed it)",
+                    f"Anyone who has touched Blender farms knows `.blend` files can embed arbitrary Python scripts (`bpy` auto-exec). Handing an untrusted scene to a gaming cafe PC with 60 RTX rigs is a non-starter unless you kill code execution before dispatch.\n\n"
+                    f"Our pre-flight pipeline on fabrikt studio:\n"
+                    f"1. Every upload runs through isolated headless Blender 5.0 sanitization — strips executable Python scripts while preserving pure-math drivers.\n"
+                    f"2. Probes exact VRAM requirements so tiles never OOM mid-frame.\n"
+                    f"3. Runs inside Windows JobObjects with zero kernel/anti-cheat hooks (public audit published) and 3.70–4.68 ms p99 instant termination when a player unlocks the desk.\n\n"
+                    f"That is what unlocked 70% invoiced venue payouts and $0.213 8K Cycles frames without touching crypto tokens. Happy to share the raw sanitization checklist or p99 JSON telemetry in comments.",
+                    ("PRE-FLIGHT SANITIZATION · BLENDER 5.0", "How untrusted .blend files run safely on cafe GPUs.", "0 Hooks",
+                     "Headless Blender 5.0 strips Python scripts + probes VRAM before 16-tile dispatch.",
+                     ["Pure-math drivers preserved; arbitrary scripts stripped", "3.70–4.68 ms p99 Windows JobObject eviction proof", "Public anti-cheat audit (cafe-anticheat-audit.md)", "70% invoiced cafe share + $0.213/frame 8K renders"]),
+                ),
             },
         ]
 
-        for idx, sc in enumerate(scenarios[:max_items]):
+        # Rotate through pool starting from existing_count so each cron run tries fresh angles
+        rotated = angle_pool[existing_count % len(angle_pool) :] + angle_pool[: existing_count % len(angle_pool)]
+        for idx, entry in enumerate(rotated):
+            if len(created) >= max_items:
+                break
             sig = signals[(existing_count + idx) % len(signals)] if signals else None
-            sig_ref = sig["title"][:72] if sig else "distributed Blender & video pipelines"
-            arm_id = f"auto_{sc['channel']}_{sc['angle']}"
+            sig_ref = sig["title"][:68] if sig else "distributed Blender & video pipelines"
+            arm_id = f"auto_{entry['channel']}_{entry['angle']}"
 
             conn.execute(
                 """
@@ -355,91 +418,15 @@ def generate_fresh_cycle(max_items: int = 3, render_visuals: bool = True) -> lis
                 (arm_id, channel, angle, format, audience_layer, lang, is_wildcard, updated_at)
                 VALUES (?, ?, ?, ?, ?, ?, ?, ?)
                 """,
-                (arm_id, sc["channel"], sc["angle"], "dynamic_signal_card", sc["layer"], sc["lang"], 1, now),
+                (arm_id, entry["channel"], entry["angle"], "dynamic_signal_card", entry["layer"], entry["lang"], 1, now),
             )
 
-            slug_raw = f"{arm_id}:{existing_count + idx}:{now[:13]}"
+            slug_raw = f"{arm_id}:{existing_count + idx}:{now[:16]}"
             slug = hashlib.sha1(slug_raw.encode("utf-8")).hexdigest()[:8]
-            utm_url = f"https://fabrikt.co/?utm_source={sc['channel']}&utm_medium=markt_auto&utm_campaign={arm_id}&utm_content={slug}"
+            utm_url = f"https://fabrikt.co/?utm_source={entry['channel']}&utm_medium=markt_auto&utm_campaign={arm_id}&utm_content={slug}"
+            title, body, card_spec = entry["build"](sig_ref, existing_count + idx, utm_url)
 
-            if sc["angle"] == "live_signal_render_math":
-                frames = sc["frames"]
-                cost = round(frames * 0.213, 2)
-                legacy = round(frames * 3.20, 0)
-                title = f"{frames} frames of 8K Blender for ${cost} instead of ~${int(legacy)}"
-                body = (
-                    f"Seeing builders debate '{sig_ref}' again.\n\n"
-                    f"Here is the exact math for {frames} frames of 8K Blender Cycles (256 samples):\n"
-                    f"- Legacy render farm: ~${int(legacy)} with post-run surprise billing.\n"
-                    f"- fabrikt.co: ${cost} total ($0.213/frame, 16 tiles over Single-Venue 10GbE LAN Burst).\n\n"
-                    f"Hard max_price lock rejects over-budget runs before a cent leaves your balance. Every frame ships an offline SHA-256 + Ed25519 receipt.\n"
-                    f"Or lend idle browser compute on /node for Burst Credits: {utm_url}"
-                )
-                card_args = (
-                    f"dyn_{slug}",
-                    "LIVE BENCHMARK · 8K CYCLES",
-                    f"{frames} frames in 8K for ${cost}.",
-                    f"${cost}",
-                    f"vs ~${int(legacy)} on legacy render farms. Hard max_price lock + 16-tile LAN Burst.",
-                    [
-                        f"$0.213 per 8K frame (256 samples, OpenEXR tiles)",
-                        "Headless Blender 5.0 strips untrusted Python scripts",
-                        "1.4x straggler hedging + cloud overflow at same price",
-                        "Earn free renders by lending idle PC power on /node",
-                    ],
-                )
-            elif sc["angle"] == "live_signal_video_transcode_math":
-                mins = sc["mins"]
-                chunks = mins * 6
-                cost = round(chunks * 0.004, 2)
-                title = f"{mins}-minute video split into {chunks} WebGPU chunks for ${cost}"
-                body = (
-                    f"Watched developers thread '{sig_ref}' today.\n\n"
-                    f"A {mins}-minute MP4 transcode on fabrikt.co splits at keyframes into {chunks} chunks (10s each), runs in parallel across idle WebCodecs/WebGPU browser tabs, checks every clip by 64-bit frame fingerprint, and returns one MP4.\n\n"
-                    f"Total cost: ${cost} ($0.004 per 10s). People lending those idle browser tabs earn Burst Credits or Stripe Connect payouts — zero crypto tokens.\n"
-                    f"API + CLI docs: {utm_url}"
-                )
-                card_args = (
-                    f"dyn_{slug}",
-                    "WEBCODECS + WEBGPU · PARALLEL TRANSCODE",
-                    f"{mins} min video -> {chunks} parallel chunks.",
-                    f"${cost}",
-                    f"Processed on idle browser tabs at $0.004/10s with 64-bit frame fingerprint check.",
-                    [
-                        "POST /v1/jobs with Idempotency-Key (zero double charge)",
-                        "No GPU server spin-up or AWS MediaConvert egress markup",
-                        "Browser tab nodes earn Burst Credits or Stripe Connect USD",
-                        "Offline-verifiable SHA-256 digest chain on every job",
-                    ],
-                )
-            else:
-                pcs = sc["pcs"]
-                hrs = 12
-                est = int(pcs * hrs * 30 * 0.35 * 1.8 * 0.213 * 0.70)
-                title = f"{pcs} RTX kasalı bir oyun merkezinde boş saatlerin dağıtık compute karşılığı"
-                body = (
-                    f"Sektörde '{sig_ref}' konuşulurken sahadaki gerçek tablo net:\n\n"
-                    f"{pcs} RTX bilgisayara sahip bir internet kafede kasalar günde ortalama {hrs} saat kilitli bekliyor.\n"
-                    f"Fabrikt Cafe Client ile kilitli makineler 8K Blender karelerinin 16 tile parçasını 10GbE LAN üzerinden işler; oyuncu masaya oturduğu an Windows JobObject eviction ile 3.70 ms p99 içinde kapanır.\n\n"
-                    f"- Render gelirinin %70'i faturayla kafeye (örnek %35 doluluk senaryosunda ~${est}/ay, talep ve elektrik maliyetine bağlı).\n"
-                    f"- Sıfır anti-cheat hook, kripto token yok, güç tavanı işletmeci kontrolünde.\n"
-                    f"Detay ve açık denetim raporu: {utm_url}"
-                )
-                card_args = (
-                    f"dyn_{slug}",
-                    f"KAFE FİLO EKONOMİSİ · {pcs} RTX PC",
-                    f"{pcs} kilitli RTX PC boş yatarken %70 gelir.",
-                    f"~${est}/ay*",
-                    f"Günde {hrs} boş saat · 3.70 ms p99 anında kapanma · sıfır anti-cheat hook.",
-                    [
-                        "Gelirin %70'i kripto olmadan doğrudan fatura ile ödenir",
-                        "Oyuncu ekranı açtığı an Blender 3.70–4.68 ms'de kapanır",
-                        "Elektrik tarifesi, güç tavanı ve 15 dk boşta bekleme ayarı",
-                        "*Örnek %35 talep senaryosu (gelir garantisi değildir)",
-                    ],
-                )
-
-            lint = lint_content(body, persona=sc["persona"], check_db_dedup=True)
+            lint = lint_content(body, persona=entry["persona"], check_db_dedup=True)
             if not lint.passed:
                 continue
 
@@ -450,13 +437,13 @@ def generate_fresh_cycle(max_items: int = 3, render_visuals: bool = True) -> lis
 
                     media_path = str(
                         render_dynamic_card(
-                            slug=card_args[0],
-                            tag=card_args[1],
-                            headline=card_args[2],
-                            big_stat=card_args[3],
-                            sub=card_args[4],
-                            bullets=card_args[5],
-                            accent=sc["accent"],
+                            slug=f"dyn_{slug}",
+                            tag=card_spec[0],
+                            headline=card_spec[1],
+                            big_stat=card_spec[2],
+                            sub=card_spec[3],
+                            bullets=card_spec[4],
+                            accent=entry["accent"],
                         )
                     )
                 except Exception:
@@ -471,10 +458,10 @@ def generate_fresh_cycle(max_items: int = 3, render_visuals: bool = True) -> lis
                 """,
                 (
                     arm_id,
-                    sc["channel"],
-                    sc["lang"],
-                    sc["persona"],
-                    sc["layer"],
+                    entry["channel"],
+                    entry["lang"],
+                    entry["persona"],
+                    entry["layer"],
                     title,
                     body,
                     media_path,
@@ -490,8 +477,8 @@ def generate_fresh_cycle(max_items: int = 3, render_visuals: bool = True) -> lis
                 {
                     "id": cur.lastrowid,
                     "arm_id": arm_id,
-                    "channel": sc["channel"],
-                    "lang": sc["lang"],
+                    "channel": entry["channel"],
+                    "lang": entry["lang"],
                     "title": title,
                     "media_path": media_path,
                     "utm_slug": slug,
