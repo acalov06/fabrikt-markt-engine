@@ -120,59 +120,71 @@ def _publish_linkedin(text: str) -> tuple[bool, str, int]:
 def dispatch_queue(live: bool = False) -> list[dict[str, Any]]:
     """Run Anti-Ban preflight on PASSED content items and either schedule/dry-run or publish via official APIs."""
     conn = get_conn()
-    results: list[dict[str, Any]] = []
     try:
-        items = conn.execute(
-            "SELECT * FROM content_items WHERE status = 'PASSED' ORDER BY id ASC"
-        ).fetchall()
-        for row in items:
-            ch = row["channel"]
-            subreddit = "blender" if ch == "reddit" else ""
-            gate = preflight_check(ch, row["body"], subreddit=subreddit)
-            if not gate.allowed:
-                results.append(
-                    {"id": row["id"], "channel": ch, "status": "GATED", "reason": gate.reason}
-                )
-                continue
+        items = [
+            dict(r)
+            for r in conn.execute(
+                "SELECT * FROM content_items WHERE status = 'PASSED' ORDER BY id ASC"
+            ).fetchall()
+        ]
+    finally:
+        conn.close()
 
-            if not live:
-                conn.execute(
+    results: list[dict[str, Any]] = []
+    for row in items:
+        ch = row["channel"]
+        subreddit = "blender" if ch == "reddit" else ""
+        gate = preflight_check(ch, row["body"], subreddit=subreddit)
+        if not gate.allowed:
+            results.append(
+                {"id": row["id"], "channel": ch, "status": "GATED", "reason": gate.reason}
+            )
+            continue
+
+        if not live:
+            c2 = get_conn()
+            try:
+                c2.execute(
                     "UPDATE content_items SET status = 'QUEUED', scheduled_for = ?, body = ? WHERE id = ?",
                     (gate.scheduled_for_utc, gate.sanitized_body, row["id"]),
                 )
-                results.append(
-                    {
-                        "id": row["id"],
-                        "channel": ch,
-                        "status": "QUEUED_DRY_RUN",
-                        "scheduled_for_utc": gate.scheduled_for_utc,
-                        "gate": gate.reason,
-                    }
-                )
-                continue
+                c2.commit()
+            finally:
+                c2.close()
+            results.append(
+                {
+                    "id": row["id"],
+                    "channel": ch,
+                    "status": "QUEUED_DRY_RUN",
+                    "scheduled_for_utc": gate.scheduled_for_utc,
+                    "gate": gate.reason,
+                }
+            )
+            continue
 
-            # Live official API dispatch
-            ok, ext_id, code = False, "NO_ADAPTER", 0
-            if ch == "bluesky":
-                ok, ext_id, code = _publish_bluesky(gate.sanitized_body)
-            elif ch == "devto":
-                ok, ext_id, code = _publish_devto(row["title"], gate.sanitized_body)
-            elif ch == "x":
-                ok, ext_id, code = _publish_x(gate.sanitized_body)
-            elif ch == "linkedin":
-                ok, ext_id, code = _publish_linkedin(gate.sanitized_body)
-            else:
-                ok, ext_id, code = False, f"AWAITING_OAUTH_CREDENTIALS:{ch}", 0
+        # Live official API dispatch
+        ok, ext_id, code = False, "NO_ADAPTER", 0
+        if ch == "bluesky":
+            ok, ext_id, code = _publish_bluesky(gate.sanitized_body)
+        elif ch == "devto":
+            ok, ext_id, code = _publish_devto(row["title"], gate.sanitized_body)
+        elif ch == "x":
+            ok, ext_id, code = _publish_x(gate.sanitized_body)
+        elif ch == "linkedin":
+            ok, ext_id, code = _publish_linkedin(gate.sanitized_body)
+        else:
+            ok, ext_id, code = False, f"AWAITING_OAUTH_CREDENTIALS:{ch}", 0
 
-            if code in (429, 403):
-                until = trigger_circuit_breaker(ch, f"HTTP_{code}:{ext_id}")
-                results.append({"id": row["id"], "channel": ch, "status": "CIRCUIT_BREAKER", "cooldown_until": until})
-                continue
+        if code in (429, 403):
+            until = trigger_circuit_breaker(ch, f"HTTP_{code}:{ext_id}")
+            results.append({"id": row["id"], "channel": ch, "status": "CIRCUIT_BREAKER", "cooldown_until": until})
+            continue
 
+        c2 = get_conn()
+        try:
             if ok:
                 had_link = bool(re.search(r"https?://\S+", gate.sanitized_body))
-                record_channel_publish(ch, had_link=had_link)
-                conn.execute(
+                c2.execute(
                     """
                     UPDATE content_items
                     SET status = 'PUBLISHED', published_at = ?, external_post_id = ?, body = ?
@@ -180,12 +192,17 @@ def dispatch_queue(live: bool = False) -> list[dict[str, Any]]:
                     """,
                     (utc_now(), ext_id, gate.sanitized_body, row["id"]),
                 )
+                c2.commit()
+                c2.close()
+                record_channel_publish(ch, had_link=had_link)
                 results.append({"id": row["id"], "channel": ch, "status": "PUBLISHED", "external_id": ext_id})
             else:
-                conn.execute(
+                c2.execute(
                     "UPDATE content_items SET status = 'QUEUED', scheduled_for = ? WHERE id = ?",
                     (gate.scheduled_for_utc, row["id"]),
                 )
+                c2.commit()
+                c2.close()
                 results.append(
                     {
                         "id": row["id"],
@@ -195,7 +212,7 @@ def dispatch_queue(live: bool = False) -> list[dict[str, Any]]:
                         "scheduled_for_utc": gate.scheduled_for_utc,
                     }
                 )
-        conn.commit()
-    finally:
-        conn.close()
+        except Exception:
+            c2.close()
+            raise
     return results
