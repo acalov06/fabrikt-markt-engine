@@ -515,7 +515,15 @@ def generate_fresh_cycle(max_items: int = 3, render_visuals: bool = True) -> lis
                     break
                 seed_i = existing_count + offset
                 comp = competitors[seed_i % len(competitors)]
-                wl_name, wl_price, wl_mech, wl_cmd, _ = workloads[(seed_i // len(competitors) + offset) % len(workloads)]
+                c_side = comp.get("side", "both_depin")
+                # Match competitor domain strictly to relevant workload (never compare MediaConvert to Blender)
+                if c_side == "demand_render":
+                    wl_pool = [w for w in workloads if w[4] == "demand_render"]
+                elif c_side == "demand_video":
+                    wl_pool = [w for w in workloads if w[4] in ("demand_video", "demand_verify")]
+                else:
+                    wl_pool = workloads
+                wl_name, wl_price, wl_mech, wl_cmd, _ = wl_pool[(seed_i + offset) % len(wl_pool)]
                 sup_line = supply_hooks[(seed_i + offset * 2) % len(supply_hooks)]
                 ch, lang, persona, layer, accent = channel_cycle[(seed_i + offset) % len(channel_cycle)]
                 weakness = comp["weaknesses"][seed_i % len(comp["weaknesses"])]
