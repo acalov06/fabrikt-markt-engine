@@ -3,6 +3,7 @@ from __future__ import annotations
 import hashlib
 from typing import Any
 
+from ..config import get_competitors
 from ..db import get_conn, init_db, utc_now
 from .linter import lint_content
 
@@ -486,6 +487,126 @@ def generate_fresh_cycle(max_items: int = 3, render_visuals: bool = True) -> lis
                     "status": "PASSED",
                 }
             )
+
+        # Fallback: combinatorial synthesizer (competitor x workload x hook x proof) so content never stalls
+        if len(created) < max_items:
+            competitors = get_competitors()["competitors"]
+            workloads = [
+                ("8K Blender Cycles (256 spp)", "$0.213/frame", "16 tiles via Single-Venue 10GbE LAN Burst", "fabrikt render scene.blend --res 7680x4320 --max-price 0.25", "demand_render"),
+                ("10-min Video Transcoding", "$0.24 total", "60 keyframe chunks on idle WebCodecs/WebGPU browser tabs", "POST /v1/jobs kind=video.transcode max_price=240000", "demand_video"),
+                ("Timestamped Frame Extraction", "$0.001/10s", "WebP frames zipped and verified by 64-bit frame fingerprint", "POST /v1/jobs kind=video.frames", "demand_video"),
+                ("10 GB File SHA-256 Verification", "$0.21 total", "4 MiB parallel slices with cross-subnet silent re-check", "POST /v1/jobs kind=verify (up to 10 GB multipart)", "demand_verify"),
+            ]
+            supply_hooks = [
+                "Gaming cafes earn 70% of render revenue by invoice while desks sit locked; Windows JobObject eviction closes Blender in 3.70 ms p99 when a player returns.",
+                "Home PCs lend idle browser tabs on /node (Light/Balanced/Full + thermal throttling) for Burst Credits or Stripe Connect USD — zero crypto tokens.",
+                "Cafe operators set power caps, electricity tariffs, and a 15-minute idle guard with zero kernel anti-cheat hooks (public cafe-anticheat-audit.md).",
+                "Bad nodes attempting fake outputs fail cross-subnet re-verification and earn $0; honest idle computers get paid per verified chunk.",
+            ]
+            channel_cycle = [
+                ("x", "en", "systems_engineer", "pmf_problem_aware", "#84cbd8"),
+                ("bluesky", "en", "founder_operator", "cold_unaware", "#84cbd8"),
+                ("linkedin", "tr", "field_researcher", "core_trust_buyers", "#f0b54f"),
+                ("devto", "en", "systems_engineer", "core_trust_buyers", "#84cbd8"),
+            ]
+
+            for offset in range(18):
+                if len(created) >= max_items:
+                    break
+                seed_i = existing_count + offset
+                comp = competitors[seed_i % len(competitors)]
+                wl_name, wl_price, wl_mech, wl_cmd, _ = workloads[(seed_i // len(competitors) + offset) % len(workloads)]
+                sup_line = supply_hooks[(seed_i + offset * 2) % len(supply_hooks)]
+                ch, lang, persona, layer, accent = channel_cycle[(seed_i + offset) % len(channel_cycle)]
+                weakness = comp["weaknesses"][seed_i % len(comp["weaknesses"])]
+                sig = signals[seed_i % len(signals)] if signals else None
+                sig_title = sig["title"][:64] if sig else wl_name
+
+                arm_id = f"synth_{ch}_{comp['name'].split('/')[0].strip().lower().replace(' ', '_')}_{offset % 4}"
+                slug = hashlib.sha1(f"{arm_id}:{seed_i}:{now}".encode("utf-8")).hexdigest()[:8]
+                utm_url = f"https://fabrikt.co/?utm_source={ch}&utm_medium=markt_synth&utm_campaign={arm_id}&utm_content={slug}"
+
+                if lang == "tr":
+                    title = f"{comp['name']} yerine {wl_name}: {wl_price} + %70 boş GPU ekonomisi"
+                    body = (
+                        f"Pazarda '{sig_title}' başlığı gündemdeyken {comp['name']} kullanan ekiplerin sık takıldığı nokta net: {weakness}.\n\n"
+                        f"fabrikt.co bu darboğazı {wl_name} için {wl_price} birim fiyatla ({wl_mech}) çözüyor.\n"
+                        f"Tek komut/istek: `{wl_cmd}` — `max_price` aşılırsa iş başlamaz, her çıktı çevrimdışı SHA-256 + Ed25519 makbuzla gelir.\n\n"
+                        f"Arz tarafında ise kilitli internet kafe RTX PC'leri 3.70 ms p99 kapanmayla gelirin %70'ini faturayla alır; bireysel kullanıcılar tarayıcı sekmesiyle Burst Credit veya Stripe Connect kazanır.\n"
+                        f"$100 Hoş Geldin Kredisi: {utm_url}"
+                    )
+                    tag = f"KIYAS · {comp['name'].upper()[:22]}"
+                    hl = f"{wl_name}: {wl_price}."
+                    sub = f"{comp['name']} sürtünmesi yok. {wl_mech}."
+                    bullets = [f"Sorun ({comp['name']}): {weakness[:74]}", f"Çözüm: {wl_cmd}", "Arz: 3.70 ms p99 kafe kapanma + %70 faturalı pay", "$100 Hoş Geldin Kredisi · kripto token yok"]
+                else:
+                    title = f"Switching from {comp['name']} for {wl_name}: {wl_price} with SHA-256 receipts"
+                    body = (
+                        f"Triggered by '{sig_title}' today — teams leaving {comp['name']} keep citing the same pain: {weakness}.\n\n"
+                        f"On fabrikt.co, {wl_name} runs at {wl_price} using {wl_mech}.\n"
+                        f"Run it directly: `{wl_cmd}`. Hard `max_price` rejection + `Idempotency-Key` + offline Ed25519/SHA-256 receipts.\n\n"
+                        f"Other side of the network: {sup_line}\n"
+                        f"Benchmark with $100 Welcome Credit: {utm_url}"
+                    )
+                    tag = f"VS {comp['name'].upper()[:24]}"
+                    hl = f"{wl_name} at {wl_price}."
+                    sub = f"Why builders move off {comp['name']}: {weakness[:86]}."
+                    bullets = [wl_mech, f"Command: {wl_cmd}", sup_line[:88], "$100 Welcome Credit · offline SHA-256 + Ed25519 receipt"]
+
+                lint = lint_content(body, persona=persona, check_db_dedup=True)
+                if not lint.passed:
+                    continue
+
+                conn.execute(
+                    """
+                    INSERT OR IGNORE INTO experiments
+                    (arm_id, channel, angle, format, audience_layer, lang, is_wildcard, updated_at)
+                    VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+                    """,
+                    (arm_id, ch, f"vs_{comp['name'][:20]}", "synthesized_comparison", layer, lang, 1, now),
+                )
+
+                media_path = ""
+                if render_visuals:
+                    try:
+                        from .visual_factory import render_dynamic_card
+
+                        media_path = str(
+                            render_dynamic_card(
+                                slug=f"dyn_{slug}",
+                                tag=tag,
+                                headline=hl,
+                                big_stat=wl_price.split("/")[0].split(" ")[0],
+                                sub=sub,
+                                bullets=bullets,
+                                accent=accent,
+                            )
+                        )
+                    except Exception:
+                        media_path = ""
+
+                cur = conn.execute(
+                    """
+                    INSERT INTO content_items
+                    (arm_id, channel, lang, persona, audience_layer, title, body, media_path,
+                     utm_slug, utm_url, simhash, linter_score, linter_notes, status, created_at)
+                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'PASSED', ?)
+                    """,
+                    (arm_id, ch, lang, persona, layer, title, body, media_path, slug, utm_url, lint.simhash_hex, lint.score, str(lint.notes), now),
+                )
+                created.append(
+                    {
+                        "id": cur.lastrowid,
+                        "arm_id": arm_id,
+                        "channel": ch,
+                        "lang": lang,
+                        "title": title,
+                        "media_path": media_path,
+                        "utm_slug": slug,
+                        "linter_score": lint.score,
+                        "status": "PASSED",
+                    }
+                )
         conn.commit()
     finally:
         conn.close()

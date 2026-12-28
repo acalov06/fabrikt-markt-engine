@@ -56,33 +56,40 @@ def scan_hacker_news(limit_per_query: int = 5) -> list[dict[str, Any]]:
     cfg = get_competitors()
     queries = cfg["intel_sources"]["hn_queries"]
     signals: list[dict[str, Any]] = []
-    for q in queries:
-        qs = urllib.parse.urlencode({"query": q, "tags": "story", "hitsPerPage": limit_per_query})
-        data = _http_get_json(f"https://hn.algolia.com/api/v1/search?{qs}")
-        if not data:
-            continue
-        for hit in data.get("hits", []):
-            oid = str(hit.get("objectID", ""))
-            title = (hit.get("title") or "").strip()
-            if not oid or not title:
+    endpoints = [
+        ("https://hn.algolia.com/api/v1/search", limit_per_query),
+        ("https://hn.algolia.com/api/v1/search_by_date", 3),
+    ]
+    seen_ids: set[str] = set()
+    for base_url, lim in endpoints:
+        for q in queries:
+            qs = urllib.parse.urlencode({"query": q, "tags": "story", "hitsPerPage": lim})
+            data = _http_get_json(f"{base_url}?{qs}")
+            if not data:
                 continue
-            points = float(hit.get("points") or 0)
-            comments = float(hit.get("num_comments") or 0)
-            excerpt = f"HN discussion ({int(points)} pts, {int(comments)} comments) matching '{q}'"
-            side, tags, comp = classify_signal(f"{title} {q}")
-            signals.append(
-                {
-                    "source": "hackernews",
-                    "external_id": f"hn:{oid}",
-                    "title": title,
-                    "excerpt": excerpt,
-                    "url": f"https://news.ycombinator.com/item?id={oid}",
-                    "market_side": side,
-                    "competitor_mentioned": comp,
-                    "pain_tags": tags,
-                    "engagement_score": round(points + comments * 1.5, 2),
-                }
-            )
+            for hit in data.get("hits", []):
+                oid = str(hit.get("objectID", ""))
+                title = (hit.get("title") or "").strip()
+                if not oid or not title or oid in seen_ids:
+                    continue
+                seen_ids.add(oid)
+                points = float(hit.get("points") or 0)
+                comments = float(hit.get("num_comments") or 0)
+                excerpt = f"HN discussion ({int(points)} pts, {int(comments)} comments) matching '{q}'"
+                side, tags, comp = classify_signal(f"{title} {q}")
+                signals.append(
+                    {
+                        "source": "hackernews",
+                        "external_id": f"hn:{oid}",
+                        "title": title,
+                        "excerpt": excerpt,
+                        "url": f"https://news.ycombinator.com/item?id={oid}",
+                        "market_side": side,
+                        "competitor_mentioned": comp,
+                        "pain_tags": tags,
+                        "engagement_score": round(points + comments * 1.5, 2),
+                    }
+                )
     return signals
 
 
